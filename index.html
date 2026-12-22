@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <!--head-->
 </head>
 <body>
@@ -17,12 +18,12 @@
   <a href="#/contact">Contact</a>
 </nav>
 <div id="stage">
-  <img class="still" src="/room.png" alt="Cartoon room with a gaming corner, a desk with a computer, a wall of film posters and a bookcase" width="1200" height="630">
+  <img class="still" src="/room.png" alt="Cartoon room on top of a tower in a neon city, with a gaming corner, a desk with a computer, a wall of film posters and a bookcase" width="1200" height="630">
 </div>
-<button id="clock" class="clock" type="button" hidden aria-expanded="false" aria-controls="clock-pop"></button>
-<div id="clock-pop" class="clock-pop" hidden>
-  <label>Time <input type="range" min="0" max="23.95" step="0.05"></label>
-  <button type="button">Now</button>
+<div id="clock" class="clock" hidden>
+  <output aria-live="off"></output>
+  <input type="range" min="0" max="23.95" step="0.05" aria-label="Time of day in the room">
+  <button type="button" hidden>Now</button>
 </div>
 <p id="hint" class="hint" hidden>Click around the room</p>
 <!--panels-->

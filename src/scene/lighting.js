@@ -4,12 +4,20 @@ const tmp = new THREE.Color();
 const white = new THREE.Color('#ffffff');
 
 // Writes one sampleTime() result into the scene's lights and materials.
-export function applyTime(room, corners, t) {
+export function applyTime(room, corners, city, t) {
   room.sun.color.set(t.sun);
   room.sun.intensity = t.si;
   room.sun.position.set(...t.pos).add(room.sun.target.position);
   room.skyMat.color.set(t.sky);
   room.background.set(t.bg);
+  city.uniforms.top.value.set(t.ct);
+  city.uniforms.left.value.set(t.cl);
+  city.uniforms.right.value.set(t.cr);
+  city.uniforms.night.value = t.city;
+  city.cars.material.color.setScalar(0.35 + 0.65 * t.city);
+  room.fill.color.set(t.bg);
+  room.fill.intensity = 0.5 + 1.6 * t.city;
+  room.edgeMat.emissiveIntensity = 0.5 + 2.2 * t.city;
   room.hemi.color.set(t.hs);
   room.hemi.groundColor.set(t.hg);
   room.hemi.intensity = t.hi;
@@ -22,9 +30,9 @@ export function applyTime(room, corners, t) {
 
   const L = (room.lamps = t.lamps);
   room.lamp.intensity = 7 * L;
-  room.shade.material.emissiveIntensity = L;
+  room.shade.material.emissiveIntensity = 1.3 * L;
   room.strings.forEach(s => s.intensity = 1.5 * L);
-  corners.tech.deskLamp.intensity = 9 * L;
+  corners.tech.deskLamp.intensity = 5 * L;
   corners.tech.head.material.emissiveIntensity = L;
 
   room.sunMat.opacity = t.sunA;

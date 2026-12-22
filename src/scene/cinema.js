@@ -32,7 +32,12 @@ export function build(kit, data) {
   wash.position.set(-2.4, 4.4, 0.6); wash.target.position.set(-4, 2.6, 0.6);
   cinema.add(wash, wash.target);
   box(0.5, 0.08, 2.2, '#7b5a43', -3.75, 1.45, 0.6, cinema);
-  for (const z of [0.0, 0.6]) { const r = flat(new THREE.CylinderGeometry(0.28, 0.28, 0.08, 10), '#bbbbbb', -3.7, 1.78, z, cinema); r.rotation.z = Math.PI / 2; }
+  for (const z of [0.0, 0.6]) { const r = flat(new THREE.CylinderGeometry(0.28, 0.28, 0.08, 28), '#bbbbbb', -3.7, 1.78, z, cinema); r.rotation.z = Math.PI / 2;
+    for (let i = 0; i < 6; i++) { // holes: five around, one in the middle
+      const a = i * Math.PI * 2 / 5, d = i < 5 ? 0.16 : 0;
+      flat(new THREE.CylinderGeometry(i < 5 ? 0.065 : 0.03, i < 5 ? 0.065 : 0.03, 0.01, 14), '#2a2438', -3.656, 1.78 + Math.sin(a) * d, z + Math.cos(a) * d, cinema).rotation.z = Math.PI / 2;
+    }
+  }
   box(0.04, 0.26, 0.36, '#222222', -3.7, 1.62, 1.25, cinema);
   box(0.045, 0.06, 0.37, '#eeeeee', -3.7, 1.72, 1.25, cinema);
   box(0.06, 2.4, 1.2, '#4a3628', -3.97, 1.2, 3.2, cinema);

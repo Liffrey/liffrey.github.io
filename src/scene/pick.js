@@ -27,8 +27,14 @@ export function initPick(stage, renderer, cam, root, onPick) {
     const hit = ray.intersectObjects(root.children, true)[0];
     return hit ? zoneOf(hit.object) : null;
   }
+  function highlight(z) {
+    if (z === hovered) return;
+    if (hovered) glow(hovered, false);
+    hovered = z;
+    if (z) glow(z, true);
+  }
   function hover(z, e) {
-    if (z !== hovered) { if (hovered) glow(hovered, false); hovered = z; if (z) glow(z, true); }
+    highlight(z);
     stage.style.cursor = z ? 'pointer' : '';
     tip.hidden = !z;
     if (z) {
@@ -46,4 +52,5 @@ export function initPick(stage, renderer, cam, root, onPick) {
     hover(null, e);
     onPick(z.userData.zone);
   });
+  return { highlight };
 }

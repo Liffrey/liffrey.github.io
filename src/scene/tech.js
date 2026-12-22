@@ -17,8 +17,8 @@ export function build(kit) {
     line.userData.w = w;
     code.push(line);
   }
-  box(0.9, 0.05, 0.3, '#dddddd', 1.2, 1.5, -3.0, tech);
-  box(0.1, 0.04, 0.16, '#dddddd', 1.85, 1.5, -3.0, tech);
+  box(0.9, 0.05, 0.3, '#a8a8b8', 1.2, 1.5, -3.0, tech);
+  box(0.1, 0.04, 0.16, '#a8a8b8', 1.85, 1.5, -3.0, tech);
   box(0.15, 0.2, 0.15, '#f0c040', 2.55, 1.57, -2.95, tech);
   box(0.04, 0.4, 0.04, '#333333', 0.35, 1.67, -3.6, tech);
   const phones = flat(new THREE.TorusGeometry(0.14, 0.035, 4, 8, Math.PI), '#e05050', 0.35, 1.8, -3.6, tech);

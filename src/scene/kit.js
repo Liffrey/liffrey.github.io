@@ -56,6 +56,19 @@ export function makeKit(root) {
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }
+  function screen(mesh, w, h, sharp = false) { // turns a glow box into a display; play() redraws it about 15 times a second
+    let ctx, last = null;
+    const map = canvasTexture(w, h, c => { ctx = c; }, sharp);
+    mesh.material.emissive.set('#ffffff');
+    mesh.material.emissiveMap = map;
+    return function play(draw, s) {
+      const step = Math.floor(s * 15);
+      if (last?.draw === draw && last.step === step) return;
+      last = { draw, step };
+      draw(ctx, s);
+      map.needsUpdate = true;
+    };
+  }
   function steam(x, y, z, parent = root) { // four puffs rising and fading; the caller decides when it shows
     const group = new THREE.Group();
     group.position.set(x, y, z);
@@ -78,5 +91,5 @@ export function makeKit(root) {
       },
     };
   }
-  return { box, glowBox, flat, point, zone, rnd, canvasTexture, steam };
+  return { box, glowBox, flat, point, zone, rnd, canvasTexture, screen, steam };
 }

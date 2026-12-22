@@ -28,6 +28,13 @@ initTerminal(document.getElementById('panel-tech'),
   { about: data.about, projects: data.projects.tech, favorites: data.favorites.tech }, { exit: panels.home });
 initGames(document.getElementById('panel-games'));
 
+// Pointing at a menu entry lights up its object in the room.
+for (const a of document.querySelectorAll('.menu a')) {
+  const route = parseRoute(a.getAttribute('href'));
+  for (const on of ['pointerenter', 'focus']) a.addEventListener(on, () => scene?.highlight(route));
+  for (const off of ['pointerleave', 'blur', 'click']) a.addEventListener(off, () => scene?.highlight(null));
+}
+
 // The room loads after the text. Until it runs (or if it never does) the still image stays.
 const stage = document.getElementById('stage');
 const hour = parseHourParam(params.get('h'));
@@ -39,7 +46,6 @@ import('./scene/index.js')
   }))
   .then(s => {
     scene = s;
-    stage.classList.add('live');
     initClock(h => s.setHour(h), hour);
     if (!remembered('hintSeen')) hint.hidden = false;
     const route = parseRoute(location.hash);

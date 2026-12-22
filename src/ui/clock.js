@@ -1,30 +1,22 @@
 import { formatHour, localHour } from '../lib/time.js';
 
-// The clock badge: shows the room's hour; opening it lets the visitor scrub through the day. Now = follow real time.
+// The room's clock: shows the hour and lets the visitor drag through the day. Now = follow real time again.
 export function initClock(onChange, initial = null) {
-  const badge = document.getElementById('clock');
-  const pop = document.getElementById('clock-pop');
-  const range = pop.querySelector('input');
-  const now = pop.querySelector('button');
+  const clock = document.getElementById('clock');
+  const [output, range, now] = ['output', 'input', 'button'].map(tag => clock.querySelector(tag));
   let hour = initial;
 
   const show = () => {
-    const text = formatHour(hour ?? localHour());
-    badge.textContent = text;
-    badge.setAttribute('aria-label', `Room time ${text}. Change the time of day`);
+    const h = hour ?? localHour(), text = formatHour(h);
+    output.textContent = text;
+    range.value = h;
     range.setAttribute('aria-valuetext', text); // read "18:30", not "18.5"
-  };
-  const toggle = open => {
-    pop.hidden = !open;
-    badge.setAttribute('aria-expanded', String(open));
-    if (open) { range.value = hour ?? localHour(); range.focus(); }
+    now.hidden = hour === null;
   };
 
-  badge.hidden = false;
+  clock.hidden = false;
   show();
   setInterval(() => { if (hour === null) show(); }, 30000);
-  badge.addEventListener('click', () => toggle(pop.hidden));
   range.addEventListener('input', () => { hour = Number(range.value); show(); onChange(hour); });
-  now.addEventListener('click', () => { hour = null; show(); onChange(null); toggle(false); badge.focus(); });
-  pop.addEventListener('keydown', e => { if (e.key === 'Escape') { toggle(false); badge.focus(); } });
+  now.addEventListener('click', () => { hour = null; range.focus(); show(); onChange(null); });
 }

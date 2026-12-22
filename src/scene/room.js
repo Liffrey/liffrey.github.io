@@ -23,18 +23,30 @@ export function buildRoom(kit, scene) {
   Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 0.5, far: 45 });
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.bias = -0.0005;
-  sun.shadow.normalBias = 0.03;
+  sun.shadow.normalBias = 0.05;
+
+  const fill = new THREE.DirectionalLight('#ffffff', 1); // the city's glow coming in through the two open sides
+  fill.position.set(3, 4, 10);
+  scene.add(fill);
 
   // shell
   box(8, 0.38, 8, '#3a2a20', 0, -0.21, 0);
   const planks = ['#8a6a4f', '#80624a', '#8f7054'];
-  for (let i = 0; i < 8; i++) box(8, 0.4, 0.96, planks[i % 3], 0, -0.2, -3.5 + i);
+  for (let i = 0; i < 8; i++) box(8, 0.4, 0.985, planks[i % 3], 0, -0.2, -3.5 + i);
+  box(8.1, 0.44, 0.07, '#4a3024', 0, -0.2, 4.03); // boards covering the plank ends
+  box(0.07, 0.44, 8.1, '#4a3024', 4.03, -0.2, 0);
+  // a neon line under the floor, along the two open sides
+  const edge = glowBox(8.12, 0.07, 0.07, '#ff2038', 0, -0.46, 4.05);
+  const edge2 = glowBox(0.07, 0.07, 8.12, '#ff2038', 4.05, -0.46, 0);
+  edge2.material = edge.material;
   const WALL = '#323a5e', WALL2 = '#3a4370'; // night-city blue, so the red accents stand out
   box(0.3, 4.5, 8.3, WALL2, -4.15, 2.25, -0.15);
   box(4.7, 4.5, 0.3, WALL, -1.95, 2.25, -4.15);
   box(1.6, 4.5, 0.3, WALL, 3.2, 2.25, -4.15);
   box(2.0, 2.9, 0.3, WALL, 1.4, 1.45, -4.15);
   box(2.0, 0.4, 0.3, WALL, 1.4, 4.3, -4.15);
+  box(0.4, 0.12, 8.4, '#4a5488', -4.15, 4.54, -0.15); // one cap over the wall pieces
+  box(8.3, 0.12, 0.4, '#4a5488', 0, 4.54, -4.15);
   box(0.04, 1.2, 8, '#2a3050', -3.98, 0.6, 0);
   box(8, 1.2, 0.04, '#272c4a', 0, 0.6, -3.98);
   box(0.08, 0.06, 8, '#b8323a', -3.96, 1.22, 0);
@@ -58,11 +70,11 @@ export function buildRoom(kit, scene) {
   // outside: only the part seen through the window exists
   const skyMat = new THREE.MeshBasicMaterial({ color: '#16234a' });
   sky(3.6, 2.1, skyMat, -0.45, 1.85, -6.05);
-  const sunMat = new THREE.MeshBasicMaterial({ color: '#fff0b0', transparent: true });
-  const moonMat = new THREE.MeshBasicMaterial({ color: '#f4f1d0', transparent: true });
+  const sunMat = new THREE.MeshBasicMaterial({ color: '#fff0b0', transparent: true, depthWrite: false });
+  const moonMat = new THREE.MeshBasicMaterial({ color: '#f4f1d0', transparent: true, depthWrite: false });
   const sunDisc = sky(0.36, 0.36, sunMat, 0, 2, -5.95); sunDisc.geometry = new THREE.CircleGeometry(0.2, 12);
   const moonDisc = sky(0.3, 0.3, moonMat, 0, 2, -5.94); moonDisc.geometry = new THREE.CircleGeometry(0.16, 12);
-  const starMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true });
+  const starMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false }); // no depth, or the ink pass outlines it while faded out
   for (let i = 0; i < 14; i++) sky(0.04, 0.04, starMat, -2 + rnd() * 3.2, 1.8 + rnd() * 1.0, -6.0);
   const cityMat = new THREE.MeshBasicMaterial({ color: '#0a1028' });
   const cityWinMat = new THREE.MeshBasicMaterial({ color: '#ffd27a' });
@@ -123,16 +135,19 @@ export function buildRoom(kit, scene) {
 
   // plant
   box(0.5, 0.5, 0.5, '#b5653a', 3.2, 0.25, 3.2);
-  flat(new THREE.IcosahedronGeometry(0.5, 0), '#4f9a4f', 3.2, 0.95, 3.2);
-  flat(new THREE.IcosahedronGeometry(0.35, 0), '#5fb05a', 3.0, 1.35, 3.3);
-  flat(new THREE.IcosahedronGeometry(0.3, 0), '#448a48', 3.35, 1.3, 3.0);
+  const leaf = new THREE.SphereGeometry(1, 14, 10).scale(0.15, 0.46, 0.035).translate(0, 0.46, 0);
+  for (let i = 0; i < 15; i++) { // long leaves fanning out of the pot, the inner ones upright
+    const k = i / 14, l = flat(leaf, ['#3f9450', '#56b05e', '#2f7a48'][i % 3], 3.2, 0.46, 3.2);
+    l.rotation.set(0.12 + k * 0.85, i * 2.4, 0, 'YXZ');
+    l.scale.setScalar(1.25 - k * 0.45);
+  }
 
   const refs = {
-    hemi, sun, background: scene.background, skyMat, sunMat, moonMat, sunDisc, moonDisc, starMat, cityMat, cityWinMat, neonMat,
+    hemi, sun, fill, edgeMat: edge.material, background: scene.background, skyMat, sunMat, moonMat, sunDisc, moonDisc, starMat, cityMat, cityWinMat, neonMat,
     beamMat, dust, dustMat, updateBeam, lamp, shade, strings, bulbs, lamps: 1,
     // per frame: bulbs twinkle with the lamps, dust drifts in the beam (both still under reduced motion)
     tick(s, motion) {
-      bulbs.forEach(b => b.material.emissiveIntensity = (motion ? 0.6 + 0.4 * Math.sin(s * 2 + b.userData.phase) : 0.8) * refs.lamps);
+      bulbs.forEach(b => b.material.emissiveIntensity = 2.2 * (motion ? 0.6 + 0.4 * Math.sin(s * 2 + b.userData.phase) : 0.8) * refs.lamps);
       dust.visible = motion;
       if (!motion) return;
       for (let i = 0; i < DUST; i++) {
