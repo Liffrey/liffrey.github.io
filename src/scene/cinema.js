@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { motifPath } from '../lib/posters.js';
+import { motifPath, RAYS, INK } from '../lib/posters.js';
 
 // Three framed posters under a spotlight, reels and clapper shelf, film shelf.
 // The posters show the first three favorite films; a frame without a film stays plain.
@@ -18,7 +18,15 @@ export function build(kit, data) {
       ctx.fillRect(0, 0, 160, 240);
       ctx.scale(2, 2); // the motif is drawn on an 80x120 sheet
       ctx.fillStyle = fg;
-      ctx.fill(new Path2D(motifPath(film.poster.motif)));
+      ctx.globalAlpha = 0.16;
+      ctx.fill(new Path2D(RAYS));
+      ctx.globalAlpha = 1;
+      const motif = new Path2D(motifPath(film.poster.motif));
+      ctx.lineWidth = 3.5;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = INK;
+      ctx.stroke(motif);
+      ctx.fill(motif);
       const title = film.title.toUpperCase(); // along the bottom, shrunk to fit
       ctx.font = '900 15px system-ui, sans-serif';
       ctx.textAlign = 'center';

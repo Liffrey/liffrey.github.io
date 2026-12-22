@@ -1,6 +1,6 @@
 # liffrey.github.io
 
-My portfolio: an isometric cartoon room on top of a tower in a neon city, drawn with three.js. The light and the city follow the visitor's local time, and the objects in the room open the content (monitor → Tech, TV → Games, posters → Cinema, bookcase → Books, file → CV, phone → Contact). All text is plain HTML built from `content/`, so the site also works without WebGL.
+My portfolio: an isometric anime room on top of a tower in a cyberpunk city, drawn with three.js: cel shading, pen lines, a rider on a red bike, and no model files. The light and the city follow the visitor's local time, and the objects in the room open the content (monitor → Tech, TV → Games, posters → Cinema, bookcase → Books, file → CV, phone → Contact). All text is plain HTML built from `content/`, so the site also works without WebGL.
 
 ## Run it locally
 
@@ -44,4 +44,4 @@ MSYS_NO_PATHCONV=1 node scripts/snapshot.mjs --url "/?h=20&snapshot" --size 1200
 
 ## License
 
-Code: MIT (`LICENSE`). Fonts: Dela Gothic One and M PLUS 1, SIL Open Font License (`src/fonts/`).
+Code: MIT (`LICENSE`). Fonts: Dela Gothic One and M PLUS 1, SIL Open Font License (`src/fonts/`). `dela-gothic-one-signs.woff2` holds only the Japanese characters used on the neon signs.

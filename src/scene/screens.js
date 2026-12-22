@@ -89,3 +89,82 @@ export function drawInvaders(ctx, s) {
   ctx.fillRect(ship + 2, 34, 2, 2);
   ctx.fillRect(ship + 2, 32 - Math.floor(wrap(s * 24, 30)), 1, 3);
 }
+
+// Neon signs, read from top to bottom: noodles, computer street, bar, future city, pharmacy, games, cinema, bookshop, repairs, karaoke, sector 7.
+export const SIGNS = ['ラーメン', '電脳街', '酒場', '未来都市', '薬局', 'ゲーム', '映画館', '本屋', '修理工場', 'カラオケ', '第七区'];
+export const SIGN_FONT = "'Dela Gothic One Signs'";
+const jp = px => `${px}px ${SIGN_FONT}, 'Yu Gothic UI', 'Noto Sans CJK JP', sans-serif`;
+
+export const signAtlas = kit => kit.canvasTexture(SIGNS.length * 96, 384, ctx => { // one column per sign, stretched to its full height
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, SIGNS.length * 96, 384);
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = jp(72);
+  SIGNS.forEach((word, i) => [...word].forEach((ch, n) => {
+    const cell = 384 / word.length;
+    ctx.save();
+    ctx.translate(i * 96 + 48, cell * (n + 0.5));
+    ctx.scale(1, cell * 0.94 / 96); // the sign is as long as its word, so undo the stretch
+    if (ch === 'ー') ctx.rotate(Math.PI / 2); // the long-vowel bar stands upright in vertical writing
+    ctx.fillText(ch, 0, 3);
+    ctx.restore();
+  }));
+});
+
+// The giant screens: a pair of determined eyes, then the bike, over and over. 256x160
+export function drawAd(ctx, s) {
+  const scene = Math.floor(s / 4) % 2, t = s % 4;
+  ctx.save();
+  if (scene === 0) {
+    ctx.fillStyle = '#ffc89a';
+    ctx.fillRect(0, 0, 256, 160);
+    ctx.fillStyle = '#e8956a'; // shadow of the hair over the brow
+    ctx.beginPath();
+    [[0, 0], [256, 0], [256, 52], [214, 34], [190, 62], [160, 30], [128, 70], [98, 30], [64, 60], [40, 34], [0, 56]].forEach(p => ctx.lineTo(...p));
+    ctx.fill();
+    ctx.fillStyle = '#2ad0b0';
+    ctx.beginPath();
+    [[0, 0], [256, 0], [256, 40], [214, 20], [190, 48], [160, 16], [128, 56], [98, 16], [64, 46], [40, 20], [0, 42]].forEach(p => ctx.lineTo(...p));
+    ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = '#180c18'; ctx.stroke();
+    const open = t % 3.1 < 0.12 ? 0.08 : 1; // a blink
+    for (const m of [-1, 1]) {
+      ctx.save();
+      ctx.translate(128 + m * 58, 100);
+      ctx.scale(m, 1);
+      ctx.save();
+      ctx.scale(1, open);
+      ctx.beginPath();
+      ctx.moveTo(-34, -6); ctx.lineTo(30, -26); ctx.quadraticCurveTo(38, 6, 22, 20); ctx.lineTo(-18, 20); ctx.quadraticCurveTo(-30, 10, -34, -6);
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.save(); ctx.clip();
+      ctx.fillStyle = '#180c18'; ctx.beginPath(); ctx.ellipse(-4 + Math.sin(s * 0.7) * 3 * m, 0, 13, 24, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(-8, -8, 4.5, 7, 0, 0, 7); ctx.fill();
+      ctx.restore();
+      ctx.lineWidth = 7; ctx.stroke();
+      ctx.restore();
+      ctx.beginPath(); // the brow
+      ctx.moveTo(-42, -18); ctx.lineTo(34, -48); ctx.lineTo(40, -36); ctx.lineTo(-36, -4); ctx.fillStyle = '#180c18'; ctx.fill();
+      ctx.restore();
+    }
+    ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(124, 132); ctx.lineTo(134, 138); ctx.lineTo(126, 141); ctx.stroke();
+  } else {
+    ctx.fillStyle = '#e01830';
+    ctx.fillRect(0, 0, 256, 160);
+    ctx.fillStyle = '#ffd24a';
+    for (let i = 0; i < 16; i++) { // speed lines bursting from the middle
+      const a = i * 0.3927 + Math.floor(s * 8) * 0.13;
+      ctx.beginPath(); ctx.moveTo(128 + Math.cos(a) * 58, 80 + Math.sin(a) * 44); ctx.lineTo(128 + Math.cos(a) * 220, 80 + Math.sin(a) * 220); ctx.lineTo(128 + Math.cos(a + 0.09) * 220, 80 + Math.sin(a + 0.09) * 220); ctx.fill();
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.font = jp(74 + Math.max(0, 0.25 - t) * 200);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 16; ctx.lineJoin = 'round'; ctx.strokeStyle = '#180c18';
+    ctx.strokeText('燃えろ', 128, 84); ctx.fillText('燃えろ', 128, 84); // "burn!"
+  }
+  ctx.restore();
+  ctx.fillStyle = '#00000022';
+  for (let y = 0; y < 160; y += 4) ctx.fillRect(0, y, 256, 1.5);
+}

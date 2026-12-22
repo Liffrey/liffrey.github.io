@@ -1,4 +1,5 @@
 @font-face { font-family: 'Dela Gothic One'; src: url('./fonts/dela-gothic-one.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Dela Gothic One Signs'; src: url('./fonts/dela-gothic-one-signs.woff2') format('woff2'); } /* only the characters used in screens.js */
 @font-face { font-family: 'M PLUS 1'; src: url('./fonts/m-plus-1.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 
 :root {
@@ -30,9 +31,10 @@ h1, h2, h3, h4 { margin: 0; font-weight: 400; font-family: var(--display); }
   font-family: var(--display); color: var(--paper);
   -webkit-text-stroke: var(--edge, 7px) var(--ink); paint-order: stroke fill; stroke-linejoin: round;
 }
-.intro { position: fixed; left: 36px; top: 20px; z-index: 2; max-width: calc(100% - 72px); pointer-events: none; }
-.intro h1 { --edge: 16px; font-size: clamp(48px, 7vw, 112px); line-height: 1.1; letter-spacing: -0.02em; }
-.tagline { width: fit-content; max-width: 34ch; margin: 6px 0 0 4px; padding: 5px 12px; background: var(--ink); border-radius: 4px; }
+.intro { position: fixed; left: 36px; top: 34px; z-index: 2; max-width: calc(100% - 72px); pointer-events: none; }
+.intro h1 { --edge: 16px; font-size: clamp(48px, 7vw, 112px); line-height: 1.1; letter-spacing: -0.02em;
+  transform: rotate(-4deg) skewX(-6deg); transform-origin: 0 100%; filter: drop-shadow(5px 6px 0 var(--red)); } /* a title card, thrown at the screen */
+.tagline { width: fit-content; max-width: 34ch; margin: 14px 0 0 8px; padding: 5px 12px; background: var(--ink); border-radius: 4px; }
 
 .menu { position: fixed; left: 40px; bottom: 32px; z-index: 2; display: grid; justify-items: start; }
 .menu a { padding: 3px 0; font-size: 26px; line-height: 1.25; text-decoration: none; transition: transform 0.15s, color 0.15s; }

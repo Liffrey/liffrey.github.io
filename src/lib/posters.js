@@ -22,7 +22,15 @@ const PATHS = {
 
 export const motifPath = motif => PATHS[motif];
 
+// Speed lines bursting out from behind the motif, drawn faintly in the foreground color.
+export const RAYS = Array.from({ length: 14 }, (_, i) => {
+  const at = a => `${(40 + Math.cos(a) * 110).toFixed(1)} ${(50 + Math.sin(a) * 110).toFixed(1)}`, a = i * Math.PI / 7;
+  return `M40 50L${at(a)}L${at(a + 0.2)}Z`;
+}).join('');
+export const INK = '#1a0c18';
+
 export function posterSVG({ colors: [bg, fg], motif }) {
   return `<svg class="poster" viewBox="0 0 80 120" aria-hidden="true"><rect width="80" height="120" fill="${bg}"/>` +
-    `<path d="${motifPath(motif)}" fill="${fg}"/></svg>`;
+    `<path d="${RAYS}" fill="${fg}" opacity="0.16"/>` +
+    `<path d="${motifPath(motif)}" fill="${fg}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke"/></svg>`;
 }

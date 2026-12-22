@@ -7,7 +7,12 @@ description: Use when changing how this site looks - adding or restyling an obje
 
 ## The look
 
-Cel animation of a neon city at night: flat tones, dark ink outlines, light that glows. One red (`#ff2a44`) leads, with amber and cream beside it.
+An 80s/90s anime cel: Toriyama-like machines (fat, round, friendly, full of small parts) in an Akira-like city (teal night, red light, endless windows). Never copy a character, vehicle, logo or poster from either.
+
+- **Shapes:** round everything. Use `pod`, tori and spheres before `box`; add bolts, vents, cables, seams. A bare box looks unfinished.
+- **Paint:** each surface is lit or in shadow, with hard edges. White highlights only on round glossy things (`kit.gloss`).
+- **Line:** thin on creases, heavy around silhouettes, slightly wobbly.
+- **Color:** one red (`#ff2a44`) leads, with amber, cream and mint. Teal haze at night.
 
 - **Lettering:** Dela Gothic One, cream with a thick ink edge. Running text: M PLUS 1.
 - **Panels** are made of the thing they open from (terminal, film velvet, book paper, folder, red phone). A panel sets only its color variables in `dialog.panel-<route>`; the layout is shared.
@@ -19,15 +24,19 @@ Build it with `kit` helpers inside the zone it belongs to, so hover and click wo
 
 | Need | Use |
 |---|---|
-| Solid part | `box` (soft corners) or `flat(geometry, …)` |
+| Solid part | `pod` (fat round edges), `box` (soft corners) or `flat(geometry, …)` |
+| Pipe or cable | `tube(points, r, color)` |
+| Chrome, glass, lacquer | `gloss(mesh)`, round shapes only |
+| Drawn detail on a flat surface | a canvas texture, see `surfaces.js` |
 | Something that shines | `glowBox`; `emissiveIntensity` above about 1.5 makes it glow |
-| A moving display | `kit.screen(mesh, w, h)`, with the drawing in `screens.js` |
+| A moving display | `kit.screen(mesh, w, h)`, or `kit.display(material, …)` outside the room, with the drawing in `screens.js` |
 | Small click target | `hitArea` in `extras.js` |
 | A color that follows the hour | a field in every keyframe of `time.js`, listed in `COLORS` or `NUMBERS`, applied in `lighting.js` |
 
 ## Traps
 
 - The outline comes from depth. A see-through object needs `depthWrite: false`, or it is outlined even when invisible.
+- A new word in `SIGNS` needs its characters in `dela-gothic-one-signs.woff2`; fetch a new subset from Google Fonts (`css2?family=Dela+Gothic+One&text=…`).
 - `kit.rnd()` is one seeded sequence. An extra call reshuffles everything built after it; `buildCity` runs last for that reason.
 - Shadows are redrawn only when the hour changes. A moving shadow caster needs `shadowMap.needsUpdate`.
 - `.panel-x` loses to `dialog.panel`; write `dialog.panel-x`.

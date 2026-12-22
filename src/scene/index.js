@@ -6,7 +6,9 @@ import { build as buildGames } from './games.js';
 import { build as buildTech } from './tech.js';
 import { build as buildCinema } from './cinema.js';
 import { build as buildExtras } from './extras.js';
+import { build as buildRider } from './rider.js';
 import { buildCity } from './city.js';
+import { SIGNS, SIGN_FONT } from './screens.js';
 import { applyTime } from './lighting.js';
 import { makePost } from './post.js';
 import { initPick } from './pick.js';
@@ -14,6 +16,8 @@ import { initPick } from './pick.js';
 // Builds the room into `stage` and runs it. Throws if WebGL is unavailable; the caller keeps the still image then.
 export async function start(stage, data, { hour = null, reducedMotion = false, onPick = () => {} } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: false }); // throws without WebGL
+  // the neon signs are drawn with the web font; without it they fall back to the system's Japanese font
+  await Promise.race([document.fonts.load(`72px ${SIGN_FONT}`, SIGNS.join('')), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
   renderer.setPixelRatio(1);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap; // crisp, but not jagged at full resolution
@@ -35,7 +39,8 @@ export async function start(stage, data, { hour = null, reducedMotion = false, o
   const room = buildRoom(kit, scene);
   const corners = { games: buildGames(kit, data), tech: buildTech(kit, data), cinema: buildCinema(kit, data) };
   buildExtras(kit, data, corners.tech.zone);
-  const city = buildCity(scene, kit.rnd);
+  const rider = buildRider(kit);
+  const city = buildCity(scene, kit);
   const small = stage.clientWidth < 700;
   room.sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
   const post = makePost(renderer);
@@ -98,6 +103,7 @@ export async function start(stage, data, { hour = null, reducedMotion = false, o
     applyTime(room, corners, city, sampleTime(h));
     const routine = routineAt(h);
     room.tick(s, motion);
+    rider.tick(s, motion);
     city.tick(motion ? s : 0);
     for (const c of Object.values(corners)) c.tick(s, routine, motion);
     post.render(scene, cam);

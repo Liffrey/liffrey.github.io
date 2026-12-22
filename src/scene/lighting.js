@@ -13,9 +13,13 @@ export function applyTime(room, corners, city, t) {
   city.uniforms.top.value.set(t.ct);
   city.uniforms.left.value.set(t.cl);
   city.uniforms.right.value.set(t.cr);
+  city.uniforms.cloud.value.set(t.cu);
+  city.uniforms.shade.value.set(t.cs);
+  city.ad.material.color.setScalar(0.85 + 0.75 * t.city);
+  room.rim.value.set(t.cu);
   city.uniforms.night.value = t.city;
   city.cars.material.color.setScalar(0.35 + 0.65 * t.city);
-  room.fill.color.set(t.bg);
+  room.fill.color.set(t.cu).lerp(white, 0.45);
   room.fill.intensity = 0.5 + 1.6 * t.city;
   room.edgeMat.emissiveIntensity = 0.5 + 2.2 * t.city;
   room.hemi.color.set(t.hs);
@@ -29,7 +33,7 @@ export function applyTime(room, corners, city, t) {
   room.neonMat.color.set('#4a3a48').lerp(tmp.set('#ff2a3a'), t.city);
 
   const L = (room.lamps = t.lamps);
-  room.lamp.intensity = 7 * L;
+  room.lamp.intensity = 4 * L;
   room.shade.material.emissiveIntensity = 1.3 * L;
   room.strings.forEach(s => s.intensity = 1.5 * L);
   corners.tech.deskLamp.intensity = 5 * L;

@@ -28,12 +28,17 @@ export function makePost(renderer) {
     step: { value: new THREE.Vector2(1, 1) }, range: { value: 1 },
   }, `
     uniform sampler2D tColor, tDepth, tGlow; uniform vec2 step; uniform float range;
-    float D(vec2 o) { return texture2D(tDepth, vUv + o * step).r; }
+    vec2 at;
+    float D(vec2 o) { return texture2D(tDepth, at + o * step).r; }
+    float bend(float r) { return range * abs(D(vec2(r, 0.0)) + D(vec2(-r, 0.0)) + D(vec2(0.0, r)) + D(vec2(0.0, -r)) - 4.0 * D(vec2(0.0))); }
     vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
     void main() {
       vec4 raw = texture2D(tColor, vUv);
-      float bend = range * abs(D(vec2(1.0, 0.0)) + D(vec2(-1.0, 0.0)) + D(vec2(0.0, 1.0)) + D(vec2(0.0, -1.0)) - 4.0 * D(vec2(0.0)));
-      vec3 c = mix(raw.rgb, vec3(0.006, 0.002, 0.012), 0.92 * clamp(raw.a, 0.0, 1.0) * smoothstep(0.008, 0.034, bend));
+      // pen lines: thin along creases, heavy around silhouettes, and never perfectly straight
+      vec2 p = vUv / step;
+      at = vUv + step * 0.7 * vec2(sin(p.y * 0.045 + sin(p.x * 0.021) * 2.0), sin(p.x * 0.05 + sin(p.y * 0.017) * 2.0));
+      float ink = max(0.85 * smoothstep(0.008, 0.034, bend(1.0)), smoothstep(0.35, 0.7, bend(1.9)));
+      vec3 c = mix(raw.rgb, vec3(0.006, 0.002, 0.012), 0.96 * clamp(raw.a, 0.0, 1.0) * ink);
       c += texture2D(tGlow, vUv).rgb * 0.2;
       vec2 v = vUv - 0.5;
       c = pow(aces(c * 1.15 * (1.0 - 0.7 * dot(v, v))), vec3(1.0 / 2.2));
