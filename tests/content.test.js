@@ -10,10 +10,6 @@ const errorsOf = mutate => { const c = good(); mutate(c); return validateContent
 test('shipped content is valid', () => assert.deepEqual(validateContent(good()), []));
 test('six favorites are too many', () =>
   assert.match(errorsOf(c => c.favorites.games.push({ title: 'x', year: 2000, why: 'y' })), /favorites\.json: games/));
-test('unknown motif', () =>
-  assert.match(errorsOf(c => { c.favorites.films[0].poster.motif = 'skull'; }), /films\[0\]\.poster\.motif/));
-test('bad poster color', () =>
-  assert.match(errorsOf(c => { c.favorites.films[0].poster.colors = ['red', '#fff']; }), /films\[0\]\.poster\.colors/));
 test('javascript: contact link is rejected', () =>
   assert.match(errorsOf(c => { c.site.contact[0].url = 'javascript:alert(1)'; }), /site\.json: contact\[0\]\.url/));
 test('missing name', () => assert.match(errorsOf(c => { delete c.site.name; }), /site\.json: name/));

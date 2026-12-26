@@ -8,7 +8,6 @@ import { fixtureRoot } from './fixture.js';
 test('local build uses sample data', () => {
   const d = loadData({ root: fixtureRoot(), env: {} });
   assert.ok(d.projects.tech.length > 0);
-  assert.equal(d.calendar.grid.length, 13);
 });
 test('CI build refuses to fall back to sample data', () =>
   assert.throws(() => loadData({ root: fixtureRoot(), env: { CI: 'true' } }), /github\.json/));

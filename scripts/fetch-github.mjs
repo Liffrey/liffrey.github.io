@@ -1,4 +1,4 @@
-// Fetches public repos and the contribution calendar into data/github.json.
+// Fetches public repos into data/github.json.
 // Any failure exits non-zero so the deploy workflow stops and the live site stays as it was.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { checkRepos } from '../src/lib/projects.js';
@@ -10,7 +10,7 @@ const headers = {
   Authorization: `Bearer ${token}`,
   Accept: 'application/vnd.github+json',
   'X-GitHub-Api-Version': '2022-11-28',
-  'User-Agent': 'liffrey-room-build',
+  'User-Agent': 'portfolio-build',
 };
 
 // shortcut: one page = max 100 repos; paginate past that
@@ -21,18 +21,6 @@ checkRepos(raw);
 const repos = raw.map(({ name, description, html_url, homepage, language, topics, pushed_at }) =>
   ({ name, description, html_url, homepage, language, topics: topics ?? [], pushed_at }));
 
-const query = `query($login: String!) { user(login: $login) { contributionsCollection { contributionCalendar {
-  weeks { contributionDays { date contributionCount } } } } } }`;
-const gql = await fetch('https://api.github.com/graphql', {
-  method: 'POST', headers, body: JSON.stringify({ query, variables: { login } }),
-});
-if (!gql.ok) throw new Error(`GitHub GraphQL request failed: ${gql.status} ${await gql.text()}`);
-const body = await gql.json();
-if (body.errors) throw new Error(`GitHub GraphQL errors: ${body.errors.map(e => e.message).join('; ')}`);
-const days = body.data.user.contributionsCollection.contributionCalendar.weeks
-  .flatMap(w => w.contributionDays)
-  .map(d => ({ date: d.date, count: d.contributionCount }));
-
 mkdirSync('data', { recursive: true });
-writeFileSync('data/github.json', JSON.stringify({ fetchedAt: new Date().toISOString(), repos, days }, null, 2) + '\n');
-console.log(`${repos.length} repos, ${days.length} days`);
+writeFileSync('data/github.json', JSON.stringify({ fetchedAt: new Date().toISOString(), repos }, null, 2) + '\n');
+console.log(`${repos.length} repos`);

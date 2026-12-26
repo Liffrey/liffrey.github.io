@@ -4,30 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#10211f">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/style.css">
 <!--head-->
 </head>
 <body>
-<header class="intro"><!--intro--></header>
-<nav class="menu" aria-label="Sections">
-  <a href="#/games">Games</a>
-  <a href="#/tech">Tech</a>
-  <a href="#/cinema">Cinema</a>
-  <a href="#/books">Books</a>
-  <a href="#/cv">CV</a>
-  <a href="#/contact">Contact</a>
-</nav>
-<div id="stage">
-  <img class="still" src="/room.png" alt="Anime-style room on top of a tower in a cyberpunk city, with a rider on a red motorbike, a gaming corner, a desk with a computer, a wall of film posters and a bookcase" width="1200" height="630">
-</div>
-<div id="clock" class="clock" hidden>
-  <output aria-live="off"></output>
-  <input type="range" min="0" max="23.95" step="0.05" aria-label="Time of day in the room">
-  <button type="button" hidden>Now</button>
-</div>
-<p id="hint" class="hint" hidden>Click around the room</p>
-<!--panels-->
-<!--data-->
-<script type="module" src="/src/main.js"></script>
+<!--page-->
+<script type="module" src="/src/dots.js"></script>
 </body>
 </html>

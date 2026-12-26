@@ -2,42 +2,50 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { injectContent } from '../src/lib/render.js';
+import { injectContent, repoTitle } from '../src/lib/render.js';
 import { loadData } from '../scripts/load-data.mjs';
 import { fixtureRoot, repoRoot } from './fixture.js';
 
 const html = readFileSync(join(repoRoot, 'index.html'), 'utf8');
 const data = () => loadData({ root: fixtureRoot(), env: {} });
-const inline = out => JSON.parse(out.match(/<script type="application\/json" id="data">([\s\S]*?)<\/script>/)[1]);
 
-test('every placeholder is filled and every panel exists', () => {
+test('the page is filled and every menu link has a target', () => {
   const out = injectContent(html, data());
-  assert.doesNotMatch(out, /<!--(head|intro|panels|data)-->/);
-  for (const r of ['games', 'tech', 'cinema', 'books', 'cv', 'contact']) assert.match(out, new RegExp(`<dialog id="panel-${r}"`));
-  assert.match(out, /\[PLACEHOLDER\] Film 2/);
-  assert.match(out, /\[PLACEHOLDER\] Novel 1/);
+  assert.doesNotMatch(out, /<!--(head|page)-->/);
+  const links = out.match(/<nav[\s\S]*?<\/nav>/)[0].match(/#\w+/g);
+  for (const id of ['games', 'tools', 'film', 'contact']) assert.ok(links.includes('#' + id), id);
+  for (const l of links) assert.match(out, new RegExp(`<section id="${l.slice(1)}"`));
 });
-test('hostile text is escaped and stays intact in inline JSON', () => {
-  const d = data(), evil = '<img src=x onerror=alert(1)></script><script>alert(2)</script> $& $\'';
-  d.projects.tech[0].description = evil;
+test('placeholder text and the sections it would fill never reach the page', () => {
+  const d = data();
+  Object.assign(d.site, { tagline: '[PLACEHOLDER] x', about: '[PLACEHOLDER] x', cv: { summary: '[PLACEHOLDER] x', pdf: '' } });
+  d.favorites = { games: [], films: [], tech: [], books: [{ title: '[PLACEHOLDER] Novel', author: '[PLACEHOLDER] A', year: 2000, why: '' }] };
+  const out = injectContent(html, d);
+  assert.doesNotMatch(out, /PLACEHOLDER/);
+  for (const id of ['about', 'cv', 'favorites']) assert.doesNotMatch(out, new RegExp(`#${id}|id="${id}"`));
+});
+test('written text appears', () => {
+  const d = data();
+  Object.assign(d.site, { tagline: 'Hello there.', about: 'I build things.', cv: { summary: 'Ten years.', pdf: 'cv.pdf' } });
+  d.favorites.books = [{ title: 'Dune', author: 'Frank Herbert', year: 1965, why: 'Sand.' }];
+  const out = injectContent(html, d);
+  for (const t of ['Hello there.', 'I build things.', 'Ten years.', 'href="/cv.pdf"', 'Dune', 'Frank Herbert', '1965', 'Sand.']) assert.ok(out.includes(t), t);
+});
+test('hostile text is escaped', () => {
+  const d = data();
+  d.projects.tech[0].description = '<img src=x onerror=alert(1)> $& $\'';
   const out = injectContent(html, d);
   assert.doesNotMatch(out, /<img src=x/);
-  assert.match(out, /&lt;img src=x/);
-  assert.equal(inline(out).projects.tech[0].description, evil);
+  assert.ok(out.includes('&lt;img src=x onerror=alert(1)&gt; $&amp; $&#39;'));
 });
-test('empty lists render empty states, never null or undefined', () => {
+test('empty lists and missing repo fields leave no trace', () => {
   const d = data();
+  assert.doesNotMatch(injectContent(html, d), />[^<]*\b(undefined|null)\b/);
   d.projects = { games: [], tech: [], cinema: [] };
-  d.favorites = { games: [], films: [], tech: [], books: [] };
-  const out = injectContent(html, d);
-  assert.match(out, /No projects yet\./);
-  assert.match(out, /No books yet\./);
-  assert.doesNotMatch(out, />[^<]*\b(undefined|null)\b/);
+  assert.doesNotMatch(injectContent(html, d), /#(games|tools|film)\b/);
 });
-test('null-ish repo fields leave no trace', () =>
-  assert.doesNotMatch(injectContent(html, data()), />[^<]*\b(undefined|null)\b/));
-test('one contribution is singular', () => {
-  const d = data();
-  d.calendar.total = 1;
-  assert.match(injectContent(html, d), /1 contribution in the last/);
+test('repo names become readable, chosen titles stay as written', () => {
+  assert.equal(repoTitle({ name: 'movie-database-app', title: 'movie-database-app' }), 'Movie database app');
+  assert.equal(repoTitle({ name: '2D_Platform', title: '2D_Platform' }), '2D Platform');
+  assert.equal(repoTitle({ name: 'wavtoflac', title: 'WAV to FLAC' }), 'WAV to FLAC');
 });

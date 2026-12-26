@@ -30,62 +30,27 @@
     {
       "title": "Akira",
       "year": 1988,
-      "why": "[PLACEHOLDER] Why I love it.",
-      "poster": {
-        "colors": [
-          "#c8141e",
-          "#f4ecd8"
-        ],
-        "motif": "bike"
-      }
+      "why": "[PLACEHOLDER] Why I love it."
     },
     {
       "title": "[PLACEHOLDER] Film 2",
       "year": 2000,
-      "why": "[PLACEHOLDER] Why I love it.",
-      "poster": {
-        "colors": [
-          "#1f3b5a",
-          "#e8e8f0"
-        ],
-        "motif": "moon"
-      }
+      "why": "[PLACEHOLDER] Why I love it."
     },
     {
       "title": "[PLACEHOLDER] Film 3",
       "year": 2000,
-      "why": "[PLACEHOLDER] Why I love it.",
-      "poster": {
-        "colors": [
-          "#2e4a3a",
-          "#ff8a5a"
-        ],
-        "motif": "diamond"
-      }
+      "why": "[PLACEHOLDER] Why I love it."
     },
     {
       "title": "[PLACEHOLDER] Film 4",
       "year": 2000,
-      "why": "[PLACEHOLDER] Why I love it.",
-      "poster": {
-        "colors": [
-          "#3a2a5a",
-          "#ffcf6a"
-        ],
-        "motif": "stripes"
-      }
+      "why": "[PLACEHOLDER] Why I love it."
     },
     {
       "title": "[PLACEHOLDER] Film 5",
       "year": 2000,
-      "why": "[PLACEHOLDER] Why I love it.",
-      "poster": {
-        "colors": [
-          "#5a3a1a",
-          "#e8e8f0"
-        ],
-        "motif": "tower"
-      }
+      "why": "[PLACEHOLDER] Why I love it."
     }
   ],
   "tech": [

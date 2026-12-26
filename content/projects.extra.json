@@ -8,5 +8,22 @@
       "url": ""
     }
   ],
-  "overrides": {}
+  "overrides": {
+    "filetransfer": {
+      "title": "File Transfer"
+    },
+    "wavtoflac": {
+      "title": "WAV to FLAC"
+    },
+    "studyThreeJS": {
+      "title": "Study Three.js",
+      "description": ""
+    },
+    "cinevault": {
+      "title": "CineVault"
+    },
+    "openglProject-cpp": {
+      "title": "OpenGL Project"
+    }
+  }
 }

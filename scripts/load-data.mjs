@@ -3,7 +3,6 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { validateContent } from '../src/lib/content.js';
 import { toProjects } from '../src/lib/projects.js';
-import { calendarWeeks } from '../src/lib/calendar.js';
 
 export function loadData({ root = process.cwd(), env = process.env } = {}) {
   const read = f => {
@@ -24,7 +23,7 @@ export function loadData({ root = process.cwd(), env = process.env } = {}) {
   }
   if (errors.length) throw new Error('Content errors:\n' + errors.join('\n'));
 
-  return { site, favorites, extra, projects: toProjects(github.repos, extra), calendar: calendarWeeks(github.days) };
+  return { site, favorites, extra, projects: toProjects(github.repos, extra) };
 }
 
 // Edits to these folders reload the dev server's page.

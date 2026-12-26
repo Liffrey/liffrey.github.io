@@ -1,5 +1,3 @@
-import { MOTIFS } from './posters.js';
-
 const CORNERS = ['games', 'tech', 'cinema'];
 const isText = v => typeof v === 'string';
 const isFilled = v => isText(v) && v.trim() !== '';
@@ -33,10 +31,6 @@ export function validateContent({ site, favorites, extra }) {
       f(Number.isInteger(it?.year), `${p}.year`, 'must be a whole number');
       f(isText(it?.why), `${p}.why`, 'must be text');
       if (list === 'books') f(isFilled(it?.author), `${p}.author`, 'must be non-empty text');
-      if (list !== 'films') return;
-      const c = it?.poster?.colors;
-      f(Array.isArray(c) && c.length === 2 && c.every(x => /^#[0-9a-f]{6}$/i.test(x)), `${p}.poster.colors`, 'must be two colors like "#7a2e2e"');
-      f(MOTIFS.includes(it?.poster?.motif), `${p}.poster.motif`, `must be one of ${MOTIFS.join(', ')}`);
     });
   }
 

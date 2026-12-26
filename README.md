@@ -1,6 +1,6 @@
 # liffrey.github.io
 
-My portfolio: an isometric anime room on top of a tower in a cyberpunk city, drawn with three.js: cel shading, pen lines, a rider on a red bike, and no model files. The light and the city follow the visitor's local time, and the objects in the room open the content (monitor → Tech, TV → Games, posters → Cinema, bookcase → Books, file → CV, phone → Contact). All text is plain HTML built from `content/`, so the site also works without WebGL.
+My portfolio: one page where a flock of pastel dots writes my name, then flies into a new shape for each section as you scroll. The dots avoid the pointer and scatter on a click. All text is plain HTML built from `content/`, so it works without JavaScript.
 
 ## Run it locally
 
@@ -8,7 +8,7 @@ My portfolio: an isometric anime room on top of a tower in a cyberpunk city, dra
 npm install
 npm run dev      # http://localhost:5173, reloads when content/ changes
 npm test
-npm run build    # dist/, fails if a content file is broken or JS is over 250 KB gzipped
+npm run build    # dist/, fails if a content file is broken or JS is over 10 KB gzipped
 ```
 
 Locally the site uses the sample GitHub data in `data/github.sample.json`. To see the real data:
@@ -19,10 +19,10 @@ GITHUB_TOKEN=$(gh auth token) node scripts/fetch-github.mjs   # writes data/gith
 
 ## Change the content
 
-Edit the files in `content/`; no code changes needed. Text that still starts with `[PLACEHOLDER]` is waiting for real content.
+Edit the files in `content/`; no code changes needed. Text that still starts with `[PLACEHOLDER]` is waiting for real content and is not shown on the site.
 
-- `site.json`: name, one-line tagline, about text (`whoami` in the terminal), contact links (`https://` or `mailto:`), CV summary and the PDF's file name. Put the PDF in `public/` and set `"pdf": "cv.pdf"`.
-- `favorites.json`: up to 5 games, films, tech and books, each with a title, year and one sentence on why. Books also have an author. Films also have a poster: two colors and a motif (`sun`, `moon`, `diamond`, `stripes`, `tower`, `bike`). The first three films hang on the wall, with their titles.
+- `site.json`: name, one-line tagline, about text, contact links (`https://` or `mailto:`), CV summary and the PDF's file name. Put the PDF in `public/` and set `"pdf": "cv.pdf"`.
+- `favorites.json`: up to 5 games, films, tech and books, each with a title, year and one sentence on why. Books also have an author.
 - `projects.extra.json`: projects that GitHub can't list (private repos, work outside GitHub), and `overrides` to replace a repo's title or description.
 
 ## Put a repo on the site
@@ -31,17 +31,6 @@ Add a topic to the repo on GitHub: `portfolio-games`, `portfolio-tech` or `portf
 
 GitHub turns off scheduled workflows after 60 days without activity in the repo. If the daily update stops, enable it again in the Actions tab.
 
-## Refresh the still image
-
-`public/room.png` is shown when WebGL is unavailable and as the link preview. After changing the room:
-
-```bash
-npm run build
-MSYS_NO_PATHCONV=1 node scripts/snapshot.mjs --url "/?h=20&snapshot" --size 1200,630 --out public/room.png
-```
-
-(`MSYS_NO_PATHCONV=1` is only needed in Git Bash. The script uses Microsoft Edge; set `EDGE` to its path if it's not in the default place.)
-
 ## License
 
-Code: MIT (`LICENSE`). Fonts: Dela Gothic One and M PLUS 1, SIL Open Font License (`src/fonts/`). `dela-gothic-one-signs.woff2` holds only the Japanese characters used on the neon signs.
+Code: MIT (`LICENSE`). Fonts: Funnel Display and Funnel Sans, SIL Open Font License (`src/fonts/`).
